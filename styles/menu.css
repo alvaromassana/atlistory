@@ -1,0 +1,21 @@
+/* Hamburger menu drawer. */
+#menu-layer { position: fixed; inset: 0; z-index: 50; background: rgb(3 7 16 / 0.62); display: flex; justify-content: flex-end; }
+.menu {
+  width: min(340px, 88vw); height: 100%; display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink); border-left: 2px solid var(--brass-2);
+  box-shadow: -20px 0 50px rgb(0 0 0 / 0.5); animation: menu-in 0.22s ease;
+}
+@keyframes menu-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.menu-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px 20px; border-bottom: 1px solid var(--paper-3); }
+.menu-head h2 { font-size: 1.375rem; }
+.menu-close { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; background: none; border-radius: 50%; }
+.menu-close svg { width: 22px; height: 22px; }
+.menu-list { list-style: none; margin: 0; padding: 6px 0; overflow: auto; flex: 1; }
+.menu-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); padding: 6px 20px;
+  border: 0; background: none; text-align: left; color: var(--ink); text-decoration: none; font-size: 1rem;
+}
+.menu-item:hover { background: var(--paper-2); }
+.menu-item svg { width: 19px; height: 19px; color: var(--brass-3); }
+.menu-sep { height: 1px; background: var(--paper-3); margin: 6px 20px; }
+.menu-foot { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--paper-3); font-family: var(--serif); }

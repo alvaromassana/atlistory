@@ -1,0 +1,46 @@
+/* The panel: a bottom sheet on phones, a side page on desktop. Paper and ink. */
+#panel {
+  position: fixed; z-index: 16; left: 0; right: 0; bottom: var(--timebar-h);
+  height: calc((100dvh - var(--header-h) - var(--timebar-h)) * 0.62);
+  display: flex; flex-direction: column;
+  background-color: var(--paper); color: var(--ink);
+  background-image:
+    radial-gradient(120% 60% at 0% 0%, rgb(255 250 232 / 0.9), rgb(255 250 232 / 0) 70%),
+    radial-gradient(90% 50% at 100% 100%, rgb(190 160 100 / 0.22), rgb(190 160 100 / 0) 70%);
+  border-top: 2px solid var(--brass-2); border-radius: 18px 18px 0 0;
+  box-shadow: 0 -14px 40px rgb(0 0 0 / 0.45);
+  transition: height 0.25s ease;
+  animation: sheet-in 0.25s ease;
+}
+@keyframes sheet-in { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+#panel.is-expanded { height: calc(100dvh - var(--header-h) - var(--timebar-h)); }
+#panel.is-story { height: calc((100dvh - var(--header-h) - var(--timebar-h)) * 0.52); }
+#panel.is-story.is-expanded { height: calc(100dvh - var(--header-h) - var(--timebar-h)); }
+
+.panel-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px 2px; flex: none; }
+.panel-bar .panel-btn {
+  display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink-2);
+}
+.panel-bar .panel-btn:hover { background: var(--paper-2); }
+.panel-bar .panel-btn svg { width: 22px; height: 22px; }
+.panel-grip { flex: 1; height: var(--tap); border: 0; background: none; padding: 0; display: grid; place-items: center; touch-action: none; }
+.panel-grip::before { content: ""; width: 46px; height: 5px; border-radius: 3px; background: var(--paper-3); }
+.panel-spacer { width: var(--tap); }
+.panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px calc(26px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 820px) {
+  #panel, #panel.is-expanded, #panel.is-story, #panel.is-story.is-expanded {
+    left: auto; top: 0; bottom: 0; right: 0; width: var(--panel-w); height: auto;
+    border-radius: 0; border-top: 0; border-left: 2px solid var(--brass-2);
+    box-shadow: -14px 0 40px rgb(0 0 0 / 0.4);
+    animation-name: side-in;
+  }
+  @keyframes side-in { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .panel-grip { visibility: hidden; }
+  .panel-bar { padding: 10px 12px 0; }
+  .panel-body { padding: 0 28px 32px; }
+}
+@media (min-width: 820px) and (max-width: 1100px) {
+  #panel, #panel.is-expanded, #panel.is-story, #panel.is-story.is-expanded { bottom: var(--timebar-h); }
+}

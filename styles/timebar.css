@@ -1,0 +1,91 @@
+/* The time bar: brass instrument at the bottom of the screen. */
+#timebar {
+  height: var(--timebar-h);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 48px 1fr; grid-template-areas: "controls year form" "scale scale scale";
+  column-gap: 8px; row-gap: 4px; align-items: center;
+  padding: 8px 12px calc(4px + env(safe-area-inset-bottom));
+  background: linear-gradient(#17294a, var(--night-1) 40%);
+  border-top: 1px solid var(--brass-2);
+  box-shadow: 0 -1px 0 var(--night-0), 0 -4px 0 -3px var(--brass-3), 0 -10px 30px rgb(0 0 0 / 0.35);
+  color: var(--paper);
+}
+.tb-controls { grid-area: controls; display: flex; gap: 2px; }
+.tb-controls .icon-btn { width: 40px; height: 40px; }
+.tb-controls .icon-btn svg { width: 18px; height: 18px; }
+/* The drawn button stays 40px (or 36px on a narrow phone); the area that answers to a finger is at least 44px. */
+.tb-controls .icon-btn { position: relative; }
+.tb-controls .icon-btn::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%);
+}
+.tb-year {
+  grid-area: year; justify-self: center; font-family: var(--serif); color: var(--brass-1);
+  font-size: min(1.625rem, 7.4vw); line-height: 1; letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums;
+}
+.tb-year small { font-size: 0.875rem; margin-left: 3px; color: var(--brass-2); letter-spacing: 0; }
+.tb-form { grid-area: form; display: flex; align-items: center; }
+.tb-input {
+  width: min(6rem, 24vw); height: var(--tap); padding: 0 10px; border-radius: 10px 0 0 10px; min-width: 0;
+  border: 1px solid rgb(200 160 82 / 0.55); border-right: 0; background: rgb(244 233 207 / 0.1); color: var(--paper); font-size: 1rem;
+}
+.tb-input::placeholder { color: #b9ae93; }
+.tb-input[aria-invalid="true"] { border-color: #f09a7e; }
+.tb-go {
+  height: var(--tap); min-width: var(--tap); padding: 0 9px; border-radius: 0 10px 10px 0; border: 1px solid rgb(200 160 82 / 0.55);
+  background: rgb(200 160 82 / 0.22); color: var(--brass-1); font-size: 0.875rem;
+}
+.tb-go:active { background: rgb(200 160 82 / 0.42); }
+
+.tb-scale { grid-area: scale; align-self: stretch; display: flex; flex-direction: column; min-width: 0; padding: 0 8px; }
+.tb-track { position: relative; height: 40px; touch-action: none; cursor: pointer; border-radius: 6px; }
+.tb-density { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 30px; }
+.tb-rail { position: absolute; left: 0; right: 0; top: 29px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--brass-3), var(--brass-2)); }
+.tb-handle {
+  position: absolute; top: 0; width: 24px; height: 40px; margin-left: -12px; padding: 0; border: 0; background: none; cursor: grab; border-radius: 8px; touch-action: none;
+}
+.tb-handle::before { content: ""; position: absolute; left: 11px; top: 0; width: 2px; height: 30px; background: var(--brass-1); }
+.tb-handle::after {
+  content: ""; position: absolute; left: 4px; top: 22px; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3cf, var(--brass-2) 55%, var(--brass-3)); border: 1px solid #5c4317;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.tb-ticks { position: relative; height: 20px; color: #c9bd9f; font-size: 0.875rem; line-height: 20px; }
+.tb-tick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.tb-tick::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 6px; background: rgb(239 214 153 / 0.55); }
+.tb-tick.is-first { transform: none; }
+.tb-tick.is-first::before { left: 0; }
+.tb-tick.is-last { transform: translateX(-100%); }
+.tb-tick.is-last::before { left: auto; right: 0; }
+
+@media (min-width: 820px) {
+  #timebar {
+    grid-template-columns: auto 11rem minmax(0, 1fr) auto; grid-template-rows: 1fr; grid-template-areas: "controls year scale form";
+    column-gap: 18px; padding: 12px 20px 8px;
+  }
+  .tb-controls { gap: 6px; }
+  .tb-controls .icon-btn { width: var(--tap); height: var(--tap); }
+  .tb-year { font-size: 2.125rem; }
+  .tb-scale { align-self: center; }
+  .tb-input { width: 9rem; height: var(--tap); }
+  .tb-go { height: var(--tap); padding: 0 14px; }
+}
+@media (min-width: 1180px) {
+  .tb-tick.is-wide { display: inline; }
+  body.panel-open }
+@media (min-width: 1600px) { body.panel-open .tb-tick.is-wide { display: inline; } }
+/* Large text on a laptop or tablet: two rows, so nothing collides. */
+@media (min-width: 820px) and (max-width: 1600px) {
+  html.big-text { --timebar-h: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  html.big-text #timebar { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 48px 1fr; grid-template-areas: "controls year form" "scale scale scale"; padding-top: 8px; column-gap: 10px; }
+  html.big-text .tb-year { font-size: 1.5rem; }
+  html.big-text .tb-input { width: min(7rem, 14vw); }
+}
+/* A long year such as "3000 a. C." would touch the buttons on a phone: the era goes under the number instead. */
+@media (max-width: 400px) {
+  .tb-year { text-align: center; }
+  .tb-year small { display: block; margin: 3px 0 0; }
+}
+@media (max-width: 360px) {
+  .tb-input { width: min(5rem, 24vw); }
+  .tb-year { font-size: min(1.375rem, 6vw); }
+  .tb-controls .icon-btn { width: 36px; height: 36px; }
+}

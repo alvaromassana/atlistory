@@ -1,0 +1,125 @@
+/* Design tokens and element defaults: "ink and brass". */
+:root {
+  --night-0: #050a15;
+  --night-1: #0b1527;
+  --night-2: #14233d;
+  --night-3: #223557;
+  --brass-1: #efd699;
+  --brass-2: #c8a052;
+  --brass-3: #8d6b2c;
+  --paper: #f4e9cf;
+  --paper-2: #ecdcb8;
+  --paper-3: #dcc797;
+  --ink: #2a1f14;
+  --ink-2: #4e3c29;
+  --ink-3: #6b5539;
+  --link: #1d4a6d;
+  --oxide: #8c3b2a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-scale: 1;
+  --header-h: calc(60px + env(safe-area-inset-top, 0px));
+  --timebar-h: calc(132px + (var(--text-scale) - 1) * 44px + env(safe-area-inset-bottom, 0px));
+  --panel-w: 420px;
+  --radius: 14px;
+  --tap: 44px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: calc(100% * var(--text-scale)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--night-0);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 0.9375rem; /* 15px, never below 14 */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Touch. The page behaves like an app, not like a document: a double tap on a control must not zoom the page
+   (pinching still zooms, for people who need it), dragging the bars must not reload it, and holding a finger
+   on a button must not select its label or flash a highlight. The map keeps its own gestures (MapLibre). */
+html, body, button, a, input, select, summary, [role="button"], [role="option"] { touch-action: manipulation; }
+html, body { overscroll-behavior: none; }
+html { -webkit-tap-highlight-color: transparent; }
+button, .btn, .icon-btn, .brand, #zoom, .tb-year, .tb-scale, .search-option, .legend-toggle {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+input, textarea { -webkit-user-select: text; user-select: text; } /* Safari cannot type into a field that is user-select: none */
+a:active { opacity: 0.7; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0; }
+p { margin: 0 0 0.6em; }
+a { color: var(--link); text-underline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.45; }
+svg { display: block; flex: none; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--brass-1); outline-offset: 2px; }
+#panel :focus-visible, #menu-layer :focus-visible, #notice :focus-visible, #search-results :focus-visible { outline-color: var(--link); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: -1px;
+}
+.skip-link {
+  position: absolute; left: 8px; top: -100px; z-index: 100;
+  background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 8px;
+}
+.skip-link:focus { top: 8px; }
+
+/* The page is dark, but forms on paper surfaces are light. */
+#panel, #menu-layer, #notice, .legend-card, #search-results { color-scheme: light; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45em;
+  min-height: var(--tap); padding: 0.5em 0.95em;
+  border: 1px solid var(--brass-3); border-radius: 999px;
+  background: linear-gradient(#fbf3de, #eedfb9); color: var(--ink);
+  font-size: 0.9375rem; line-height: 1.2; text-decoration: none; text-align: center;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 1px 2px rgb(60 40 10 / 0.2);
+}
+.btn svg { width: 18px; height: 18px; }
+.btn:hover:not(:disabled), .btn:active:not(:disabled) { background: linear-gradient(#fff8e6, #f3e4bd); }
+.btn[aria-pressed="true"], .btn[aria-pressed="true"]:hover:not(:disabled), .btn.is-primary { background: linear-gradient(#2a3d5f, #17263f); color: var(--brass-1); border-color: var(--brass-2); box-shadow: inset 0 0 0 1px rgb(239 214 153 / 0.25); }
+.btn.is-primary:hover:not(:disabled) { background: linear-gradient(#34496f, #1d3050); }
+.btn.is-small { min-height: 36px; padding: 0.3em 0.75em; font-size: 0.875rem; }
+
+.link-btn {
+  display: inline; padding: 0; border: 0; background: none; color: var(--link);
+  text-decoration: underline; text-underline-offset: 2px; text-align: left; font: inherit;
+}
+
+#toast {
+  position: fixed; left: 50%; bottom: calc(var(--timebar-h) + 16px); z-index: 60;
+  transform: translateX(-50%) translateY(8px); max-width: calc(100vw - 32px);
+  padding: 0.6em 1.1em; border-radius: 999px; border: 1px solid var(--brass-2);
+  background: var(--night-1); color: var(--paper); opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+#toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#loading {
+  position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  color: var(--brass-1); font-family: var(--serif); font-size: 1.0625rem; pointer-events: none;
+  transition: opacity 0.4s;
+}
+#loading.is-done { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+.loading-compass {
+  width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--brass-3); border-top-color: var(--brass-1);
+  animation: spin 1.1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-compass { animation: none; } }
+.noscript { position: fixed; inset: 40% 20px auto; text-align: center; }
+
+/* reduced motion: set by the system or by the setting in the menu */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+}

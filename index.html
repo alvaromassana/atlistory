@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1222">
+  <!-- "Add to home screen" opens it like an app: no browser bars. The top and bottom bars already keep clear of the notch (safe areas). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Atlistory">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="color-scheme" content="dark">
+  <!-- Rule: no third-party requests at runtime. The browser enforces it too. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Atlistory: an interactive atlas of world history</title>
+  <meta name="description" content="Pick a year, click anywhere on the globe and read who ruled there, what happened nearby and what was happening elsewhere. Every record shows its source.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c1629'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e6d5ae'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='5' fill='none' stroke='%23c29a4c' stroke-width='1.8' transform='rotate(-24 16 16)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/map.css">
+  <link rel="stylesheet" href="styles/timebar.css">
+  <link rel="stylesheet" href="styles/panel.css">
+  <link rel="stylesheet" href="styles/views.css">
+  <link rel="stylesheet" href="styles/search.css">
+  <link rel="stylesheet" href="styles/menu.css">
+  <link rel="modulepreload" href="src/main.js">
+  <link rel="modulepreload" href="src/app.js">
+  <link rel="modulepreload" href="src/app/camera.js">
+  <link rel="modulepreload" href="src/app/history.js">
+  <link rel="modulepreload" href="src/app/layers.js">
+  <link rel="modulepreload" href="src/app/navigation.js">
+  <link rel="modulepreload" href="src/app/settings.js">
+  <link rel="modulepreload" href="src/app/views.js">
+  <link rel="modulepreload" href="src/shared.js">
+  <link rel="modulepreload" href="src/core/store.js">
+  <link rel="modulepreload" href="src/core/i18n.js">
+  <link rel="modulepreload" href="src/core/prefs.js">
+  <link rel="modulepreload" href="src/core/url.js">
+  <link rel="modulepreload" href="src/util/dom.js">
+  <link rel="modulepreload" href="src/util/geometry.js">
+  <link rel="modulepreload" href="src/data/fetch.js">
+  <link rel="modulepreload" href="src/data/atlas.js">
+  <link rel="modulepreload" href="src/data/query.js">
+  <link rel="modulepreload" href="src/map/map.js">
+  <link rel="modulepreload" href="src/map/style.js">
+  <link rel="modulepreload" href="src/util/polity.js">
+  <link rel="modulepreload" href="src/map/palette.js">
+  <link rel="modulepreload" href="src/map/globe.js">
+  <link rel="modulepreload" href="src/map/labels.js">
+  <link rel="modulepreload" href="src/map/interact.js">
+  <link rel="modulepreload" href="src/text/dates.js">
+  <link rel="modulepreload" href="src/map/borders-layer.js">
+  <link rel="modulepreload" href="src/map/dots-layer.js">
+  <link rel="modulepreload" href="src/map/relations-layer.js">
+  <link rel="modulepreload" href="src/map/overlays.js">
+  <link rel="modulepreload" href="src/ui/timescale.js">
+  <link rel="modulepreload" href="src/views/here.js">
+  <link rel="modulepreload" href="src/views/common.js">
+  <link rel="modulepreload" href="src/text/sentences.js">
+  <link rel="modulepreload" href="src/views/entry.js">
+  <link rel="modulepreload" href="src/util/icons.js">
+  <link rel="modulepreload" href="src/text/cite.js">
+  <link rel="modulepreload" href="src/ui/share.js">
+  <link rel="modulepreload" href="src/ui/toast.js">
+  <link rel="modulepreload" href="src/ui/speech.js">
+  <link rel="modulepreload" href="src/views/chooser.js">
+  <link rel="modulepreload" href="src/ui/header.js">
+  <link rel="modulepreload" href="src/ui/search.js">
+  <link rel="modulepreload" href="src/ui/place-picker.js">
+  <link rel="modulepreload" href="src/ui/timebar.js">
+  <link rel="modulepreload" href="src/ui/legend.js">
+  <link rel="modulepreload" href="src/ui/panel.js">
+  <link rel="modulepreload" href="src/ui/menu.js">
+  <link rel="modulepreload" href="src/ui/notice.js">
+  <link rel="modulepreload" href="src/ui/zoom.js">
+  <link rel="modulepreload" href="src/data/polity-names.js">
+  <link rel="modulepreload" href="src/views/in-short.js">
+  <script src="vendor/maplibre-gl.js" defer></script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#year-input" id="skip-link">Skip to the year box</a>
+
+  <div id="space" aria-hidden="true">
+    <canvas id="sky"></canvas>
+    <div id="halo"></div>
+  </div>
+  <main id="map-wrap">
+    <h1 class="visually-hidden">Atlistory</h1>
+    <div id="map"></div>
+    <div id="crosshair" aria-hidden="true"></div>
+  </main>
+
+  <header id="topbar"></header>
+  <div id="legend" data-testid="legend"></div>
+  <div id="early-note" data-testid="early-note" role="note" hidden></div>
+  <aside id="panel" data-testid="panel" hidden></aside>
+  <section id="timebar" data-testid="time-bar"></section>
+  <div id="zoom" data-testid="zoom-controls"></div>
+  <div id="notice" data-testid="notice" hidden></div>
+  <div id="menu-layer" hidden></div>
+  <div id="tooltip" role="presentation" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="loading" role="status"><span class="loading-compass" aria-hidden="true"></span><span id="loading-text">Unrolling the map…</span></div>
+  <noscript><p class="noscript">Atlistory needs JavaScript to draw the globe.</p></noscript>
+</body>
+</html>

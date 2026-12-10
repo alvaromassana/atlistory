@@ -1,0 +1,59 @@
+/* Page layers: space (sky), map, header, legend, panel, time bar. Mobile first. */
+#space {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 42%, #152747 0%, var(--night-1) 45%, var(--night-0) 100%);
+}
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+#halo {
+  position: absolute; left: 0; top: 0; width: 100px; height: 100px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side,
+    rgb(150 190 215 / 0) 60%, rgb(150 190 215 / 0.34) 74.5%, rgb(110 150 190 / 0.14) 82%, rgb(90 130 180 / 0) 100%);
+  transition: opacity 0.6s;
+}
+#halo.is-on { opacity: 1; }
+#map-wrap { position: fixed; inset: 0; z-index: 1; margin: 0; }
+#map { position: absolute; inset: 0; background: transparent; }
+
+#topbar {
+  position: fixed; z-index: 20; left: 0; right: 0; top: 0; height: var(--header-h);
+  display: flex; align-items: center; gap: 10px; padding: 0 10px; padding-top: env(safe-area-inset-top);
+  background: linear-gradient(rgb(5 10 21 / 0.94), rgb(5 10 21 / 0.72) 70%, rgb(5 10 21 / 0));
+}
+.brand { display: flex; align-items: center; gap: 8px; color: var(--brass-1); text-decoration: none; min-height: var(--tap); }
+.brand svg { width: 34px; height: 34px; }
+.brand-name { display: none; font-family: var(--serif); font-size: 1.375rem; letter-spacing: 0.02em; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); flex: none;
+  border: 1px solid rgb(200 160 82 / 0.55); border-radius: 50%; background: rgb(20 35 61 / 0.85); color: var(--brass-1); padding: 0;
+}
+.icon-btn:hover:not(:disabled), .icon-btn:active:not(:disabled) { background: var(--night-3); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+#legend { position: fixed; z-index: 12; left: 10px; top: calc(var(--header-h) + 2px); max-width: min(330px, calc(100vw - 20px)); }
+
+#timebar { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; }
+
+#notice {
+  position: fixed; z-index: 25; left: 10px; right: 10px; bottom: calc(var(--timebar-h) + 10px);
+  background: var(--paper); color: var(--ink); border: 1px solid var(--brass-3); border-radius: var(--radius);
+  padding: 12px 14px; box-shadow: 0 12px 34px rgb(0 0 0 / 0.45);
+  display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem;
+}
+#notice p { margin: 0; }
+#notice .btn { align-self: flex-end; }
+/* On a phone with the sheet open, the notice moves up over the map until it is dismissed. */
+@media (max-width: 819px) { body.panel-open #notice { top: var(--header-h); bottom: auto; right: 64px; } }
+
+@media (min-width: 820px) {
+  :root { --timebar-h: calc(104px + (var(--text-scale) - 1) * 44px + env(safe-area-inset-bottom, 0px)); --header-h: calc(68px + env(safe-area-inset-top, 0px)); }
+  #topbar { padding: 0 18px; gap: 18px; }
+  .brand-name { display: inline; }
+  #legend { left: 18px; }
+  #notice { left: 18px; right: auto; width: 440px; }
+  body.panel-open #topbar { right: var(--panel-w); }
+  body.panel-open #toast { left: calc((100% - var(--panel-w)) / 2); }
+}
+/* Wide screens: the panel takes the full height and the time bar moves aside.
+   In between (tablets) the time bar keeps the full width and the panel sits above it. */
+@media (min-width: 1101px) { body.panel-open #timebar { right: var(--panel-w); } }
