@@ -33,7 +33,8 @@ export function createMenu(layer, { button, onPick, currentUrl }) {
       h('div', { class: 'menu-head' }, h('h2', null, 'Atlistory'),
         h('button', { type: 'button', class: 'menu-close', 'aria-label': t('panel.close'), testid: 'menu-close', onclick: () => close() }, icon('close'))),
       h('ul', { class: 'menu-list' }, entries),
-      h('div', { class: 'menu-foot' }, extLink('https://www.websalia.com', t('menu.madeBy'), { testid: 'made-by' })));
+      h('div', { class: 'menu-foot' }, extLink('https://www.websalia.com', t('menu.madeBy'), { testid: 'made-by' }), ' · ',
+        extLink('https://github.com/alvaromassana/atlistory', t('menu.code'), { testid: 'source-code' })));
     layer.replaceChildren(nav);
   }
 

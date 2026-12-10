@@ -4,7 +4,7 @@
 
 Live: **https://atlistory.websalia.com**
 
-Free, no accounts, no cookies, no analytics, and no third-party requests while you use it (the Content-Security-Policy enforces it). English and Spanish.
+Free, no accounts, no cookies and no ads. The only request that leaves the site is an anonymous visit count to our own self-hosted [Umami](https://umami.is) (no cookies, no IP stored); the Content-Security-Policy enforces it, and the counter only runs on atlistory.websalia.com, so your local copy sends nothing. English and Spanish.
 
 ## What's inside
 
