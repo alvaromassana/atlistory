@@ -1,13 +1,13 @@
 // One function per data file of the contract. Index files are consulted first so that
 // files that do not exist are not requested.
-import { getJson, getText, forget } from './fetch.js';
+import { requiredList, getJson, getText, forget } from './fetch.js';
 import { shardOf, prefixKey } from '../shared.js';
 import { isQ } from '../util/dom.js';
 
 export const geo = {
-  landUrl: 'data/geo/land.json',
-  riversUrl: 'data/geo/rivers.json',
-  lakesUrl: 'data/geo/lakes.json',
+  landUrl: '/data/geo/land.json',
+  riversUrl: '/data/geo/rivers.json',
+  lakesUrl: '/data/geo/lakes.json',
   countries: () => getJson('data/geo/countries.json'),
   disputed: () => getJson('data/geo/disputed.json'),
   unreliable: () => getJson('data/geo/unreliable.json'),
@@ -65,10 +65,10 @@ export async function periods() {
 
 /** Search shards: kind is "search" (events, states, people) or "places" (towns and cities). */
 export async function shard(kind, word) {
-  const index = await getJson(`data/${kind}/index.json`);
+  const index = await requiredList(`data/${kind}/index.json`);
   const key = prefixKey(word);
   if (!index?.includes(key)) return [];
-  return (await getJson(`data/${kind}/${key}.json`)) || [];
+  return requiredList(`data/${kind}/${key}.json`);
 }
 
 /** Wars that list a state or group among their sides. */

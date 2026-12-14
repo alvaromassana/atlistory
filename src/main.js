@@ -25,6 +25,13 @@ createApp().then((created) => {
   console.error(error);
   const loading = document.getElementById('loading');
   loading.classList.remove('is-done');
-  loading.replaceChildren('The map could not start in this browser. / El mapa no ha podido arrancar en este navegador.');
+  const es = document.documentElement.lang === 'es';
+  const link = document.createElement('a');
+  link.href = '/read/?lang=' + (es ? 'es' : 'en');
+  link.textContent = es ? 'Buscar fichas y leer historias' : 'Search records and read stories';
+  link.className = 'btn is-primary';
+  loading.classList.add('fallback');
+  loading.replaceChildren(es ? 'No se ha podido abrir el globo.' : 'The globe could not start.', link);
+  ready.catch(() => {});
   rejectReady(error);
 });

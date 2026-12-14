@@ -56,7 +56,10 @@ export function createMap({ container, camera, padding }) {
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   map.setPadding(padding);
-  map.on('error', (event) => console.warn('Map:', event.error?.message || event));
+  map.on('error', event => {
+    console.warn('Map:', event.error?.message || event);
+    if (event.sourceId) window.dispatchEvent(new Event('atlas-data-error'));
+  });
   restoreMissingLabels(map);
 
   const loaded = new Promise((resolve) => map.once('load', resolve)).then(() => {
@@ -64,8 +67,13 @@ export function createMap({ container, camera, padding }) {
     map.addLayer({ id: 'land-grain', type: 'fill', source: 'land', paint: { 'fill-pattern': 'grain' } }, 'polity-fill');
     addArrowImage(map, MAP.ink);
     // Rivers and lakes are not needed for the first picture.
-    map.getSource('rivers').setData(new URL(geo.riversUrl, document.baseURI).href);
-    map.getSource('lakes').setData(new URL(geo.lakesUrl, document.baseURI).href);
+    function water() {
+      if (map.getZoom() < 2) return;
+      map.off('zoomend', water);
+      for (const id of ['rivers', 'lakes']) map.getSource(id).setData(new URL(geo[id + 'Url'], document.baseURI).href);
+    }
+    map.on('zoomend', water);
+    water();
   });
   return { map, loaded };
 }

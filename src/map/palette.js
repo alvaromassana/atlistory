@@ -25,6 +25,13 @@ export const KIND_GROUPS = [
   { id: 'other', color: '#33261a', kinds: ['event'] },
 ];
 
+export function matchesTheme(item, theme) {
+  if (!theme) return true;
+  if (theme === 'borders') return false;
+  const group = KIND_GROUPS.find(g => g.kinds.includes(item.k));
+  return (group?.id || (item.k === 'union' ? 'agreement' : 'other')) === theme;
+}
+
 export const kindColor = (kind) => (KIND_GROUPS.find((g) => g.kinds.includes(kind)) || KIND_GROUPS.at(-1)).color;
 
 export const RELATION_COLORS = { war: '#a23b25', treaty: '#147a6c', voyage: '#1f5aa8', union: '#75438f' };

@@ -1,0 +1,52 @@
+#rome|Roma, de la República a la caída de Occidente|Rome, from Republic to the fall of the West
+-31|20.7|38.9|Q160387 Q1405|La batalla de Accio se libró frente a Grecia. Busca la costa italiana al otro lado del mar.|Actium was fought off Greece. Look across the sea for the coast of Italy.
+-27|12.5|41.9|Q2277 Q1405|Vuelve a Roma con Augusto y sigue el litoral del Mediterráneo. ¿Cuánto del imperio se podía recorrer por mar?|Return to Rome with Augustus and trace the Mediterranean coast. How much of the empire could you cross by sea?
+117|25|40|Q1425 Q2277|Observa los límites del imperio al final del reinado de Trajano. Localiza el Danubio y busca dónde acaba la frontera oriental.|Explore the empire at the end of Trajan’s reign. Find the Danube and follow the eastern frontier.
+410|12.48|41.89|Q1463845 Q42834|El saqueo de Roma sacudió Occidente. Compara los territorios de las dos mitades del imperio.|The sack of Rome shook the West. Compare the territories of the two halves of the empire.
+476|12.2|44.4|Q42834 Q2277|El año 476 marca el final convencional del Imperio romano de Occidente. Mira hacia Constantinopla para seguir la historia de Oriente.|476 marks the conventional end of the Western Roman Empire. Look towards Constantinople to follow the story in the East.
+#alexander|Alejandro Magno hacia el este|Alexander the Great heads east
+-334|27.24|40.23|Q192938 Q8409|Desde Macedonia, sigue el paso a Asia Menor hasta el río Gránico. ¿Qué estrecho separa las dos costas?|Trace the crossing from Macedonia to Asia Minor and the Granicus. Which strait separates the coasts?
+-333|36.21|36.84|Q201526 Q8409|En Issos el camino de Alejandro se encuentra con el de Darío III. Observa el estrecho paso entre la costa y el interior.|At Issus the paths of Alexander and Darius III cross. Notice the narrow passage between the coast and the interior.
+-331|43.25|36.36|Q179175 Q8409|Gaugamela lleva el recorrido al norte de Mesopotamia. Busca el Tigris y sigue su curso hacia el sur.|Gaugamela takes the journey to northern Mesopotamia. Find the Tigris and follow it south.
+-326|73.64|32.83|Q213074 Q8409|El Hidaspes queda en el actual Pakistán. Aleja el mapa hasta volver a ver Macedonia y estima la distancia recorrida.|The Hydaspes lies in present-day Pakistan. Zoom out until you see Macedonia again and estimate the distance travelled.
+#caliphates|La expansión del islam y los califatos|The spread of Islam and the caliphates
+632|39.6|24.47|Q12490507|Empieza en Medina. Sigue la costa del mar Rojo y localiza las vías terrestres hacia el norte.|Start in Medina. Follow the Red Sea coast and locate the routes north over land.
+661|36.3|33.5|Q8575586|Damasco fue el centro del poder omeya. Compara su posición con la de Medina y busca el Mediterráneo.|Damascus was the centre of Umayyad power. Compare its position with Medina and find the Mediterranean.
+711|-6.22|36.6|Q504172 Q8575586|En el otro extremo del Mediterráneo, localiza el estrecho de Gibraltar. Un cambio de gobierno no indica cuándo cambió la fe de sus habitantes.|At the other end of the Mediterranean, find the Strait of Gibraltar. Political boundaries cannot tell us when people changed their faith.
+762|44.37|33.32|Q12536|El centro del poder abasí se desplaza hacia Bagdad. Sigue el Tigris hasta el golfo Pérsico.|Abbasid power shifts towards Baghdad. Follow the Tigris to the Persian Gulf.
+#iberia|La península ibérica medieval|Medieval Iberia
+711|-6.2|36.6|Q504172|Empieza en el sur y busca el valle del Guadalquivir, que conecta esta costa con Córdoba.|Start in the south and find the Guadalquivir valley linking this coast to Córdoba.
+929|-4.77|37.88|Q171740 Q1337854|Compara el emirato y el califato de Córdoba. ¿Qué territorios se distinguen al norte de la península?|Compare the emirate and caliphate of Córdoba. Which territories can you distinguish in the north?
+1212|-3.55|38.34|Q219697|Las Navas de Tolosa queda cerca de los pasos de Sierra Morena. Localiza la meseta al norte y el valle al sur.|Las Navas de Tolosa lies near the passes of Sierra Morena. Locate the plateau to the north and the valley to the south.
+1492|-3.6|37.18|Q1552718 Q45859 Q12860|La guerra de Granada llega a su fin. Sigue hacia el oeste hasta los puertos atlánticos de Andalucía.|The Granada War ends. Follow the coast west to the Atlantic ports of Andalusia.
+#spanish-empire|El Imperio español entre dos océanos|The Spanish Empire across two oceans
+1492|-6.89|37.23|Q3771259 Q7322|Desde Palos, sigue el viaje de Colón y pregunta qué pueblos vivían ya en las islas del Caribe.|From Palos, follow Columbus and ask which peoples already lived on the Caribbean islands.
+1521|-99.13|19.44|Q593267 Q13695|El sitio de Tenochtitlan transformó la ciudad. Compara la historia de su fundación con la de la conquista.|The siege of Tenochtitlan transformed the city. Compare the accounts of its founding and conquest.
+1571|120.98|14.6|Q1461 Q80702|En Manila, mira hacia el Pacífico y busca en la otra orilla los puertos de Nueva España.|In Manila, look across the Pacific for the ports of New Spain on the opposite shore.
+1898|-82.36|23.14|Q847137 Q1563|Lee el Tratado de París y vuelve a localizar Cuba y Filipinas. ¿Qué cambió en cada lugar?|Read the Treaty of Paris and locate Cuba and the Philippines again. What changed in each place?
+#napoleon|Napoleón y las fronteras de Europa|Napoleon and the borders of Europe
+1804|2.35|48.86|Q517|Comienza en el París de la coronación de Napoleón. Localiza el Rin y los territorios que separaba.|Start in Paris at the time of Napoleon’s coronation. Find the Rhine and the territories it separated.
+1805|16.76|49.13|Q134114 Q171416|Austerlitz y Trafalgar tuvieron lugar el mismo año. Busca una en el interior de Europa y otra en el Atlántico.|Austerlitz and Trafalgar took place in the same year. Find one in inland Europe and the other on the Atlantic.
+1812|35.82|55.52|Q184320|Desde Borodinó busca Moscú al este. Calcula qué distancia separaba a las tropas francesas de París.|From Borodino look east towards Moscow. Estimate how far the French troops were from Paris.
+1815|4.41|50.68|Q48314 Q517|Waterloo queda al sur de Bruselas. Compara estas fronteras con las del comienzo del recorrido.|Waterloo lies south of Brussels. Compare these borders with the start of the tour.
+#ww1|La Primera Guerra Mundial|The First World War
+1914|18.43|43.86|Q192050 Q361|El atentado de Sarajevo desencadenó una crisis diplomática. ¿Qué fronteras rodeaban Bosnia?|The assassination in Sarajevo set off a diplomatic crisis. Which borders surrounded Bosnia?
+1914|26|12|Q659991 Q361|Cambia de continente. Localiza los territorios africanos bajo administración colonial y consulta el frente africano.|Change continents. Locate territories under colonial rule and read about the African theatre.
+1916|2.7|50.02|Q132568|En el Somme, observa la cercanía de la costa y las ciudades del norte de Francia.|On the Somme, notice the nearby coast and the towns of northern France.
+1918|2.91|49.43|Q253224|El armisticio de Compiègne detuvo los combates en el frente occidental. ¿Qué quedaba por negociar?|The Compiègne armistice stopped fighting on the Western Front. What remained to be negotiated?
+1919|2.12|48.81|Q8736|Abre el Tratado de Versalles. Compara el mapa con 1914 y sigue las fronteras de Europa central.|Open the Treaty of Versailles. Compare the map with 1914 and trace the borders of Central Europe.
+#ww2|La Segunda Guerra Mundial|The Second World War
+1939|20|52|Q362 Q2305266|En septiembre, Alemania invadió Polonia desde el oeste y la Unión Soviética desde el este. Localiza Varsovia.|In September Germany invaded Poland from the west and the Soviet Union from the east. Locate Warsaw.
+1941|-157.95|21.36|Q52418 Q362|El ataque a Pearl Harbor sitúa el recorrido en el Pacífico. Aleja el mapa para ver la distancia entre Hawái y Japón.|The attack on Pearl Harbor takes the tour into the Pacific. Zoom out to see the distance between Hawaii and Japan.
+1944|-0.6|49.34|Q16470|Sigue la costa del canal de la Mancha hasta las playas del desembarco de Normandía.|Trace the English Channel coast to the beaches of the Normandy landings.
+1945|13.07|52.42|Q151187 Q154182|En Potsdam se discutió el futuro de Alemania. Compara el mapa europeo con el de 1939 y recuerda que la guerra continuaba en Asia.|Germany’s future was discussed in Potsdam. Compare Europe with 1939 and remember that the war continued in Asia.
+#africa|La descolonización de África|Decolonisation in Africa
+1957|-0.19|5.55|Q117 Q8620|Desde Acra, sigue la costa de Ghana. Lee la biografía de Kwame Nkrumah para conocer el camino hacia la independencia.|From Accra follow Ghana’s coast. Read about Kwame Nkrumah and the road to independence.
+1960|15.28|-4.31|Q1773926 Q213510|Localiza el río Congo y lee sobre la crisis que siguió a la independencia del Congo Belga.|Find the Congo River and read about the crisis that followed the independence of the Belgian Congo.
+1962|3.05|36.77|Q200790 Q262|En Argel, compara las dos orillas del Mediterráneo al final de la guerra de independencia.|In Algiers compare the two Mediterranean shores at the end of the war of independence.
+1975|13.23|-8.84|Q609836|Termina en Luanda. ¿En qué otros territorios africanos terminó el dominio portugués durante estos años?|Finish in Luanda. Where else in Africa did Portuguese rule end in these years?
+#cold-war|La Guerra Fría|The Cold War
+1948|13.28|52.5|Q151349 Q64|El bloqueo de Berlín dejó en primer plano el acceso a la ciudad. ¿Cómo llegaban los suministros?|The Berlin blockade made access to the city a central issue. How did supplies get through?
+1962|-82.39|23.12|Q128160|En Cuba, observa la distancia hasta Florida. Consulta la ficha de la crisis de los misiles para identificar a los gobiernos implicados.|In Cuba, consider the distance to Florida. Open the missile crisis record to identify the governments involved.
+1989|13.4|52.52|Q69163529 Q64|Vuelve a Berlín y busca la historia del muro. Compara la ciudad con el primer paso del viaje.|Return to Berlin and look up the history of the wall. Compare the city with the first stop on the journey.
+1991|37.62|55.75|Q5167679 Q15180|Desde Moscú, adelanta el mapa un año. ¿Qué Estados aparecen tras la disolución de la Unión Soviética?|From Moscow, advance the map one year. Which states appear after the dissolution of the Soviet Union?

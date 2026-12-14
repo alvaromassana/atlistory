@@ -1,3 +1,5 @@
+import { matchesTheme } from './palette.js';
+import { state } from '../core/store.js';
 // Dots: records of the years around the selected one.
 import { dotsFor, byRank } from '../data/query.js';
 import { visibleKm } from './globe.js';
@@ -41,14 +43,14 @@ export function dotsLayer(map) {
     const token = ++sequence;
     const zoom = map.getZoom();
     const view = zoom >= 3.5 ? { center: map.getCenter().toArray(), km: Math.min(3000, visibleKm(map)) } : null;
-    const items = await dotsFor(year, view);
+    const items = (await dotsFor(year, view)).filter(item => matchesTheme(item, state.theme));
     if (token !== sequence) return;
     ({ shown, stacks } = thin(items, zoom, window.innerWidth < 820 ? 110 : 240, selectedId));
     map.getSource('dots').setData({
       type: 'FeatureCollection',
       features: shown.map((item) => ({
         type: 'Feature',
-        properties: { id: item.i, k: item.k, r: item.r || 0, y: item.y, name: recordName(item), color: kindColor(item.k), sel: item.i === selectedId, n: stacks.get(keyOf(item)).length },
+        properties: { id: item.i, k: item.k, r: item.r || 0, y: item.y, prec: item.prec || '', name: recordName(item), color: kindColor(item.k), sel: item.i === selectedId, n: stacks.get(keyOf(item)).length },
         geometry: { type: 'Point', coordinates: item.p },
       })),
     });
@@ -72,7 +74,7 @@ export function dotsLayer(map) {
 
   /** All the records that share the spot of a drawn dot. */
   const stack = (id, k) => (stacks.get(`${id}|${k}`) || [])
-    .map((item) => ({ id: item.i, k: item.k, y: item.y, r: item.r || 0, name: recordName(item), at: item.p }));
+    .map((item) => ({ id: item.i, k: item.k, y: item.y, prec: item.prec, r: item.r || 0, name: recordName(item), at: item.p }));
 
   return { show, stack };
 }

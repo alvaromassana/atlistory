@@ -6,6 +6,7 @@ import { reportHref } from './share.js';
 
 const ITEMS = [
   ['howto', 'help', 'menu.howto'], ['stories', 'book', 'menu.stories'], ['place', 'pin', 'menu.place'], null,
+  ['compare', 'globe', 'menu.compare'], ['classroom', 'teach', 'menu.classroom'], ['read', 'book', 'menu.read'], null,
   ['sources', 'sources', 'menu.sources'], ['neutrality', 'scales', 'menu.neutrality'], ['teachers', 'teach', 'menu.teachers'],
   ['about', 'info', 'menu.about'], ['report', 'flag', 'menu.report'], null,
   ['settings', 'sliders', 'menu.display'], ['language', 'globe', 'menu.language'], null,

@@ -10,21 +10,26 @@ Free, no accounts, no cookies and no ads. The only request that leaves the site 
 
 - ~93,000 entries (battles, wars, treaties, people, monuments, disasters, voyages...) from 3400 BC to today.
 - Historical borders by period, modern countries, rivers and lakes.
-- Guided stories and a "meanwhile in the world" view for any place and year.
+- 13 guided stories, a reading mode, adjustable local timelines and thematic filters.
+- Compare places or dates, and share classroom routes without accounts.
 
 Parts of the software, the interface texts, the guided stories and the "In short" summaries were written with the help of AI. It has not been reviewed in full by a historian: check the sources before relying on anything, and tell us when something is wrong.
 
 ## Run it locally
 
-It's a static site: plain ES modules, no build step.
+Serve the generated folder at the root of a static HTTP server. The reproducible edition uses Python 3.10+ and the original data archive. Choose a new output directory for each build.
 
 ```bash
 git clone https://github.com/alvaromassana/atlistory.git
 cd atlistory
 # the data (~130 MB compressed, 424 MB unpacked) lives in the GitHub release, not in git
 curl -L -o data.tar.zst https://github.com/alvaromassana/atlistory/releases/download/data-2026-12-03/atlistory-data-2026-12-03.tar.zst
-tar --zstd -xf data.tar.zst      # creates ./data
-python3 -m http.server 8000 --bind 127.0.0.1
+echo '286e488bc3918213863f68893fa6e78e04fbf26fa4948ab58bc3941e3af93f8b  data.tar.zst' | sha256sum -c -
+mkdir original
+tar --zstd -xf data.tar.zst -C original
+python3 -B scripts/build.py original/data public
+python3 -B scripts/check.py public
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
 Then open http://127.0.0.1:8000.
@@ -41,7 +46,9 @@ Then open http://127.0.0.1:8000.
 | `vendor/` | MapLibre GL and three.js, with their licences |
 | `data/` | generated data (download from the release) |
 
-The pipeline that builds `data/` from the sources below is not in this repository yet.
+The publication scripts start from the frozen release. The upstream Wikimedia extraction pipeline is separate and is not included. Do not serve the original archive directly. The edition applies editorial holds, corrects the Spanish title of Q87648388 and the start year of Q2249661, propagates date precision and builds bilingual pages, reading indexes, guided tours and a sitemap. The original source is unchanged. Review the hold rules, counts, edition stamp and guide references before using a new release.
+
+Tour stops are in `tours/routes.txt`. Each line contains a historical year, longitude, latitude, Wikidata IDs and the Spanish and English narratives. `tours/links.json` supplies the records for the original tours. The static subset in `scripts/pages.txt` preserves historical URLs.
 
 ## Sources
 
@@ -66,3 +73,17 @@ The pipeline that builds `data/` from the sources below is not in this repositor
 Open an issue, or write to info@websalia.com. The site also has a "report an error" button on every record.
 
 Made by [Websalia](https://www.websalia.com).
+
+## Testing the edition
+
+Run `node tests/core.test.mjs` with Node 22 or later. These tests deliberately fail some downloads to verify recovery. With the built site running locally and Playwright installed, run the browser checks from the repository root.
+
+```bash
+export ATLAS_URL=http://127.0.0.1:8000
+for suite in atlas private compare classroom reader; do
+  node tests/browser.cjs "$suite" || exit 1
+done
+ENGINE=webkit WIDTH=393 node tests/browser.cjs atlas
+```
+
+The location test supplies synthetic coordinates. The browser checks intercept analytics, sharing and clipboard writes. They do not send reports.

@@ -87,3 +87,31 @@ body:has(#panel.is-expanded) #zoom { display: none; }
     content: attr(data-tip); position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
     white-space: nowrap; padding: 3px 9px; border-radius: 6px; background: #1a2440; color: #efe6d2; font-size: 0.8125rem; pointer-events: none; }
 }
+
+@media (min-width: 820px) {
+  body.panel-open #early-note {
+    left: calc((100% - var(--panel-w)) / 2);
+    transform: translateX(-50%);
+    max-width: min(34rem, calc(100vw - var(--panel-w) - 154px));
+    top: calc(var(--header-h) + 10px);
+  }
+}
+.legend-toggle.filtered { background: var(--brass-1); color: var(--night-0); }
+.data-warning { position: fixed; top: var(--header-h); left: 12px; z-index: 45; background: var(--paper); color: var(--ink); max-width: calc(100vw - 24px); }
+#loading.fallback { z-index: 100; background: var(--night-1); pointer-events: auto; padding: 18px; text-align: center; }
+#notice .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#notice strong { font: bold 1.28rem var(--serif); }
+#notice { max-height: calc(100dvh - var(--header-h) - var(--timebar-h) - 24px); overflow: auto; }
+body.panel-open #notice, body:has(#search-results:not([hidden])) #notice,
+body:has(.legend-card:not([hidden])) #notice { display: none; }
+.story-entries figure { margin: 12px 0; }
+.story-entries .entry-image img { max-height: 180px; object-fit: contain; }
+.rec-year { overflow-wrap: anywhere; }
+#notice { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+#notice .choices, #notice strong { grid-column: 1 / -1; }
+#notice .choices .btn { flex: 1 1 auto; min-height: 42px; padding-inline: .5em; }
+#notice summary { cursor: pointer; color: var(--link); min-height: 36px; line-height: 36px; }
+#notice details[open] { grid-column: 1 / -1; }
+#notice .is-primary { grid-column: 2; justify-self: end; }
+.actions:has(.is-main) { gap: 6px; }
+.actions .btn.is-main { padding-inline: .55em; }

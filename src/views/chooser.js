@@ -6,7 +6,7 @@ import { heading, recordList } from './common.js';
 import { byYear } from '../data/query.js';
 
 export function chooserView(descriptor, ctx) {
-  const items = descriptor.dots.map((d) => ({ i: d.id, k: d.k, y: d.y, n: d.name, p: d.at || [descriptor.lon, descriptor.lat] }));
+  const items = descriptor.dots.map((d) => ({ i: d.id, k: d.k, y: d.y, prec: d.prec, n: d.name, p: d.at || [descriptor.lon, descriptor.lat] }));
   const el = h('div', { class: 'view', testid: 'chooser' },
     heading(t('chooser.title', { n: formatNumber(items.length) })),
     h('p', { class: 'view-sub' }, formatCoords([descriptor.lon, descriptor.lat], getLang())),

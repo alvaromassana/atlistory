@@ -1,4 +1,5 @@
 // Guided tours: the list, and the player that moves the year and the camera.
+import { picture } from './entry.js';
 import { h, extLink, isQ } from '../util/dom.js';
 import { icon } from '../util/icons.js';
 import { t, pick, formatNumber } from '../core/i18n.js';
@@ -35,7 +36,11 @@ export function storyPlayerView(descriptor, ctx) {
     for (const id of valid) {
       const button = h('button', { type: 'button', class: 'link-btn', onclick: () => ctx.openRecord(id, { name: button.textContent }) }, id);
       list.append(h('li', { 'data-q': id }, button));
-      entry(id).then((record) => { button.textContent = record ? pick(record.name) : id; });
+      entry(id).then((record) => {
+        button.textContent = record ? pick(record.name) : id;
+        const photo = record?.image && picture(record);
+        if (photo && !list.querySelector('figure')) button.after(photo);
+      });
     }
     return list;
   }
@@ -44,7 +49,7 @@ export function storyPlayerView(descriptor, ctx) {
     index = Math.max(0, Math.min(story.steps.length - 1, next));
     const step = story.steps[index];
     stopSpeaking();
-    ctx.updateStoryStep(index);
+    ctx.updateStoryStep(index, story.steps.length);
     if (move) {
       ctx.setYear(step.y);
       // Zoom levels are written for a wide screen: a phone steps back a little to frame the same area.
@@ -66,7 +71,7 @@ export function storyPlayerView(descriptor, ctx) {
       h('p', { class: 'kind-chip' }, yearText(step.y)),
       heading(pick(step.title)),
       h('p', { class: 'story-text', testid: 'story-text' }, pick(step.text)),
-      entryLinks(step.entries) || '',
+
       h('div', { class: 'source-footer' }, t('entry.sources'), ': ',
         unique.length ? unique.map((s, i) => [i ? ' · ' : '', extLink(s.url, s.name)]) : t('common.noRecords')),
       h('div', { class: 'story-nav' },
@@ -76,8 +81,20 @@ export function storyPlayerView(descriptor, ctx) {
           ? h('button', { type: 'button', class: 'btn is-primary', testid: 'story-next', onclick: () => { show(index + 1); focus(); } }, h('span', null, t('story.next')), icon('next'))
           : h('button', { type: 'button', class: 'btn is-primary', testid: 'story-end', onclick: () => ctx.openPage('stories') }, h('span', null, t('story.finish')))),
     );
+    const links = entryLinks(step.entries);
+    if (links) el.append(links);
     el.dataset.step = String(index + 1);
     el.parentElement?.scrollTo({ top: 0 });
+  }
+
+  function pause() {
+    index = Math.min(index, story.steps.length - 1);
+    stopSpeaking();
+    ctx.setStoryLine(null);
+    ctx.updateStoryStep(index, story.steps.length, true);
+    el.replaceChildren(heading(pick(story.title)), h('p', { role: 'status' }, t('story.paused')),
+      h('button', { type: 'button', class: 'btn is-primary', testid: 'resume', onclick: () => { show(index); focus(); } },
+        t('story.resume', { year: yearText(story.steps[index].y) })));
   }
 
   function focus() { el.querySelector('h2')?.focus({ preventScroll: true }); }
@@ -90,13 +107,16 @@ export function storyPlayerView(descriptor, ctx) {
       return;
     }
     story = data;
-    show(index);
+    if (descriptor.paused) pause();
+    else show(index, { move: !ctx.restoring });
+    if (!descriptor.paused && ctx.restoring) ctx.setYear(story.steps[index].y);
   });
 
   return {
     el,
     ready,
     mode: 'story',
+    onYear(y) { if (alive && story && y !== story.steps[index].y) pause(); },
     destroy() { alive = false; stopSpeaking(); ctx.setStoryLine(null); },
   };
 }

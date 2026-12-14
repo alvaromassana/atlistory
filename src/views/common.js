@@ -1,7 +1,7 @@
 // Pieces used by several panel views.
 import { h, extLink, wikidataUrl } from '../util/dom.js';
 import { t, recordName, formatNumber, getLang } from '../core/i18n.js';
-import { shortYear } from '../text/dates.js';
+import { formatDate, shortYear } from '../text/dates.js';
 import { kindLabel } from '../text/sentences.js';
 import { kindColor } from '../map/palette.js';
 import { meta } from '../data/atlas.js';
@@ -27,7 +27,7 @@ export function recordRow(item, ctx, { distance = true, year = true } = {}) {
   const source = wikidataUrl(item.i);
   const at = Array.isArray(item.p) ? { 'data-lon': item.p[0], 'data-lat': item.p[1] } : null;
   return h('li', at,
-    h('span', { class: 'rec-year' }, year ? shortYear(item.y) : ''),
+    h('span', { class: 'rec-year' }, year ? (item.prec ? formatDate(item) : shortYear(item.y)) : ''),
     h('div', { class: 'rec-name' },
       h('button', { type: 'button', class: 'link-btn', onclick: () => ctx.openRecord(item.i, { name, point: item.p, year: item.y }) }, name),
       h('div', { class: 'rec-meta' },
@@ -98,7 +98,7 @@ export function quotation(wiki, code, { max } = {}) {
     h('p', { class: 'quote-credit' },
       t('wiki.quoted', { site: t(SITES[code] || 'wiki.en'), title: wiki.title }), ' ',
       extLink('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0'), ' · ',
-      extLink(permalink(wiki), t('wiki.permalink')),
+      extLink(permalink(wiki), t(wiki.revid || /[?&]oldid=/.test(wiki.url) ? 'wiki.permalink' : 'wiki.current')),
       plain !== wiki.extract && ` · ${t('wiki.trimmed')}`),
   ];
 }

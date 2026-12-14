@@ -1,3 +1,5 @@
+import { matchesTheme } from './palette.js';
+import { state } from '../core/store.js';
 // Wars, treaties, voyages and unions as great-circle arcs between the parties.
 import { bucketOf, distanceKm } from '../shared.js';
 import { relations } from '../data/atlas.js';
@@ -9,7 +11,7 @@ import { pick } from '../core/i18n.js';
 
 export async function activeRelations(year) {
   const list = await relations(bucketOf(year).id);
-  return list.filter((r) => r.y <= year && (r.e ?? r.y) >= year).sort(byRank);
+  return list.filter((r) => matchesTheme(r, state.theme) && r.y <= year && (r.e ?? r.y) >= year).sort(byRank);
 }
 
 /**

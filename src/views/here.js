@@ -95,7 +95,7 @@ export function hereView(descriptor, ctx) {
   const el = h('div', { class: 'view', testid: 'here-panel' },
     title, sub,
     h('div', { class: 'actions' },
-      h('button', { type: 'button', class: 'btn', testid: 'here-place', onclick: () => ctx.openPlace({ lon: point[0], lat: point[1] }) }, t('here.placeThroughTime'))),
+      h('button', { type: 'button', class: 'btn', testid: 'here-place', onclick: () => ctx.openPlace({ lon: point[0], lat: point[1], geo: descriptor.geo }) }, t('here.placeThroughTime'))),
     slot('rulers', 'here.rulers'),
     slot('near', 'here.near'),
     slot('lives', 'here.lives'),
@@ -107,7 +107,7 @@ export function hereView(descriptor, ctx) {
     const mine = ++token;
     shownYear = year;
     title.textContent = t('here.title', { year: yearText(year) });
-    sub.textContent = formatCoords(point, getLang());
+    sub.textContent = ctx.privatePoint(descriptor) ? t('place.yourLocation') : formatCoords(point, getLang());
     const put = async (id, promise) => {
       try {
         const nodes = await promise;

@@ -3,11 +3,11 @@ import { h, debounce } from '../util/dom.js';
 import { icon } from '../util/icons.js';
 import { t, recordName, getLang } from '../core/i18n.js';
 import { words } from '../shared.js';
-import { polities } from '../data/atlas.js';
+import { requiredList } from '../data/fetch.js';
 import { findRecords, matches, rankOf } from './place-picker.js';
 import { isGrouping } from '../util/polity.js';
 import { polityName, loadPolityNames } from '../data/polity-names.js';
-import { parseYear, yearText, shortYear, yearSpan } from '../text/dates.js';
+import { parseYear, formatDate, yearText, shortYear, yearSpan } from '../text/dates.js';
 import { kindLabel } from '../text/sentences.js';
 
 async function find(text) {
@@ -16,7 +16,7 @@ async function find(text) {
   if (year) out.push({ type: 'year', year: year.year, name: t('search.goToYear', { year: yearText(year.year) }), meta: '' });
   const query = words(text);
   if (!query.length) return out;
-  const [records, states, places] = await Promise.all([findRecords('search', text, 10), polities(), findRecords('places', text, 6), loadPolityNames(getLang())]);
+  const [records, states, places] = await Promise.all([findRecords('search', text, 10), requiredList('data/polities.json'), findRecords('places', text, 6), loadPolityNames(getLang())]);
   // States show the years of their border records.
   const stateYears = (q) => {
     const own = states.filter((p) => p.q === q);
@@ -24,7 +24,7 @@ async function find(text) {
   };
   const found = records.map((r) => ({
     type: 'record', q: r.q, k: r.k, y: r.y, p: r.p, name: recordName(r), short: r.a, al: r.al, r: r.r || 0,
-    meta: [r.k === 'polity' && !stateYears(r.q) ? t('kind.group') : kindLabel(r.k), r.k === 'polity' ? stateYears(r.q) : Number.isFinite(r.y) ? shortYear(r.y) : ''].filter(Boolean).join(' · '),
+    meta: [r.k === 'polity' && !stateYears(r.q) ? t('kind.group') : kindLabel(r.k), r.k === 'polity' ? stateYears(r.q) : Number.isFinite(r.y) ? (r.prec ? formatDate(r) : shortYear(r.y)) : ''].filter(Boolean).join(' · '),
   }));
   const seen = new Set(found.map((f) => f.q).filter(Boolean));
   // A state and its grouping share an id: the state comes first and stands for both.
@@ -65,6 +65,9 @@ export function searchBox({ onSelect }) {
   let token = 0;
 
   function close() {
+    token++;
+    run.cancel();
+    results = [];
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
@@ -97,23 +100,33 @@ export function searchBox({ onSelect }) {
     active = -1;
   }
 
-  const run = debounce(async () => {
+  async function lookup(enter = false) {
     const mine = ++token;
     const text = input.value.trim();
     if (text.length < 2 && !/^\d$/.test(text)) return close();
-    const found = await find(text);
+    let found;
+    try { found = await find(text); }
+    catch {
+      if (mine !== token) return;
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      list.replaceChildren(h('li', { class: 'search-empty', role: 'option', onpointerdown: e => e.preventDefault(), onclick: () => lookup() }, t('data.retry')));
+      return;
+    }
     if (mine !== token) return;
+    if (enter && found.length) return choose(found[0]);
     results = found;
     paint();
-  }, 160);
+  }
+  const run = debounce(lookup, 160);
 
-  input.addEventListener('input', () => { clearButton.hidden = !input.value; run(); });
-  input.addEventListener('focus', () => { if (input.value.trim().length >= 2 && results.length) paint(); });
+  input.addEventListener('input', () => { close(); clearButton.hidden = !input.value; run(); });
+  input.addEventListener('focus', () => { if (input.value.trim().length >= 2) run(); });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown' && results.length) { event.preventDefault(); if (list.hidden) paint(); highlight(active + 1); }
     else if (event.key === 'ArrowUp' && results.length) { event.preventDefault(); highlight(active < 0 ? results.length - 1 : active - 1); }
-    else if (event.key === 'Enter') { event.preventDefault(); if (!list.hidden && results.length) choose(results[Math.max(0, active)]); }
-    else if (event.key === 'Escape') { event.stopPropagation(); if (!list.hidden) close(); else { input.value = ''; input.blur(); } }
+    else if (event.key === 'Enter') { event.preventDefault(); if (!list.hidden && results.length) choose(results[Math.max(0, active)]); else if (!event.isComposing) { run.cancel(); lookup(true); } }
+    else if (event.key === 'Escape') { event.stopPropagation(); if (!list.hidden) close(); else { close(); input.value = ''; clearButton.hidden = true; input.blur(); } }
   });
   clearButton.addEventListener('click', (event) => { event.preventDefault(); input.value = ''; clearButton.hidden = true; close(); input.focus(); });
   document.addEventListener('pointerdown', (event) => { if (!el.contains(event.target)) close(); });

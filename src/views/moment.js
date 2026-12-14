@@ -5,7 +5,7 @@ import { t, pick, recordName, formatNumber, getLang } from '../core/i18n.js';
 import { yearText, yearSpan, shortYear } from '../text/dates.js';
 import { addYears, yearDiff } from '../shared.js';
 import { momentOf } from '../data/moment.js';
-import { politiesAt, disputedAt, byYear } from '../data/query.js';
+import { politiesAt, disputedAt, byYear, elsewhere } from '../data/query.js';
 import { entry as loadEntry, periods, yearPage } from '../data/atlas.js';
 import { polityName } from '../data/polity-names.js';
 import { loading, noRecords, recordList, quotation, summaries, imageAuthor } from './common.js';
@@ -166,17 +166,21 @@ export function atTheTime(record, ctx) {
   const key = (list) => list.map((p) => p.q || p.n).sort().join();
   const land = disputedAt(record.coords);
   const at = (y) => land.then((d) => politiesAt(record.coords, y, { nearest: !d, disputed: !!d }));
-  const ready = Promise.all([at(year), at(before), land]).then(([now, earlier, disputed]) => {
-    const shown = (y, list) => [h('h4', null, t('moment.there', { year: yearText(y) })), list.length ? states(list, ctx) : noRecords(t(now.silenced ? 'here.disputed' : now.unreliable ? 'here.unreliable' : 'moment.noState'))];
+  const after = addYears(record.end?.y || year, 1);
+  const ready = Promise.all([at(year), at(before), land, at(after), elsewhere(record.coords,year,3)]).then(([now, earlier, disputed, later, parallel]) => {
+    const shown = (y, result) => [h('h4', null, t('moment.there', { year: yearText(y) })), result.rulers.length ? states(result.rulers, ctx) : noRecords(t(result.silenced ? 'here.disputed' : result.unreliable ? 'here.unreliable' : 'moment.noState'))];
     // Borders are recorded by whole years: a change in this year may fall before or after the record.
     const changed = key(now.rulers) !== key(earlier.rulers);
     el.replaceChildren(...[
       h('h3', null, t('moment.atTime')),
       disputed && h('p', { class: 'muted', testid: 'disputed-note' }, t('here.disputed')),
-      changed && shown(before, earlier.rulers),
-      shown(year, now.rulers),
+      changed && shown(before, earlier),
+      shown(year, now),
+      after > year && key(later.rulers) !== key(now.rulers) && shown(after, later),
       changed && h('p', { class: 'muted', testid: 'moment-whole-years' }, t('moment.wholeYears', { year: yearText(year) })),
-      h('button', { type: 'button', class: 'btn is-small', testid: 'moment-here', onclick: () => { ctx.setYear(year); ctx.openHere(record.coords); } }, t('moment.here', { year: yearText(year) })),
+      h('button', { type: 'button', class: 'btn is-small', testid: 'moment-here', onclick: () => ctx.openHere(record.coords, year) }, t('moment.here', { year: yearText(year) })),
+      parallel.list.length > 0 && h('details', { class: 'more' },
+        h('summary', null, t('here.world') + ' (±' + parallel.years + ')'), recordList(parallel.list,ctx,{distance:false})),
     ].flat().filter(Boolean));
   }).catch((error) => { console.warn(error); el.remove(); });
   return { el, ready };
@@ -187,7 +191,7 @@ export function yearNote(record, ctx) {
   const el = h('section', { class: 'moment is-slim', testid: 'year-note' });
   return followYear(el, ctx, (year) => {
     // No age or "not yet born" is worked out from a date known only to the century or the millennium.
-    const exact = (d) => (d && !['century', 'millennium'].includes(d.prec) ? d.y : undefined);
+    const exact = (d) => (d && !['decade','century', 'millennium'].includes(d.prec) ? d.y : undefined);
     const born = record.k === 'person' ? exact(record.start) : undefined;
     const died = record.k === 'person' ? exact(record.end) : undefined;
     let line = null;

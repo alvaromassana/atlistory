@@ -44,19 +44,44 @@ export function placePicker({ onPick }) {
   const note = h('p', { class: 'muted', 'aria-live': 'polite' });
   let token = 0;
   let results = [];
-  const search = debounce(async () => {
+  async function lookup(enter = false) {
     const mine = ++token;
     const text = input.value;
-    results = await findRecords('places', text);
-    if (mine !== token) return;
-    list.replaceChildren(...results.map((place) => h('li', null, h('button', { type: 'button', onclick: () => onPick(place) },
+    let found;
+    try { found = await findRecords('places', text); }
+    catch {
+      if (mine === token) note.replaceChildren(h('button', { type: 'button', class: 'btn', onclick: () => lookup() }, t('data.retry')));
+      return;
+    }
+    if (mine !== token || !input.isConnected) return;
+    results = found;
+    if (enter && results[0]) return choose(results[0]);
+    list.replaceChildren(...results.map((place) => h('li', null, h('button', { type: 'button', onclick: () => choose(place) },
       recordName(place), place.c && h('small', null, place.c)))));
     list.hidden = !results.length;
     note.textContent = !results.length && words(text).length ? t('place.none') : '';
-  }, 150);
-  input.addEventListener('input', search);
+  }
+  const search = debounce(lookup, 150);
+  function reset() {
+    token++;
+    search.cancel();
+    list.hidden = true;
+    results = [];
+    note.textContent = '';
+  }
+  function choose(place) {
+    reset();
+    input.value = recordName(place);
+    onPick(place);
+  }
+  input.addEventListener('input', () => { reset(); search(); });
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && results[0]) { event.preventDefault(); onPick(results[0]); }
+    if (event.key === 'Escape') reset();
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      search.cancel();
+      if (results[0]) choose(results[0]); else lookup(true);
+    }
   });
   return h('div', null, h('label', { class: 'field' }, h('span', null, t('place.label')), input), list, note);
 }

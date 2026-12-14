@@ -5,7 +5,7 @@ let lang = 'en';
 
 async function load(code) {
   try {
-    const response = await fetch(`i18n/${code}.json`);
+    const response = await fetch(`/i18n/${code}.json`);
     return response.ok ? await response.json() : {};
   } catch { return {}; }
 }

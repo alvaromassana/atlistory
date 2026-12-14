@@ -1,6 +1,6 @@
 // Browser history and the address bar.
 import { state } from '../core/store.js';
-import { buildSearch } from '../core/url.js';
+import { buildSearch, privatePoint } from '../core/url.js';
 
 export function createHistory({ onPop }) {
   let depth = history.state?.depth || 0;
@@ -8,9 +8,17 @@ export function createHistory({ onPop }) {
   let timer = 0;
   let last = 0;
 
+  // Private views only live in this tab's memory. Browsers can persist history.state to disk.
+  const privateViews = new Map();
   function write(method) {
-    const data = { depth, chain, view: state.view };
-    try { history[method](data, '', buildSearch(state)); } catch (error) { console.warn(error.message); }
+    const sensitive = privatePoint(state);
+    const safe = state.view?.type === 'entry' ? { type: 'entry', id: state.view.id } : { type: 'place' };
+    const data = { depth, chain, view: sensitive ? safe : state.view };
+    try {
+      history[method](data, '', buildSearch(state));
+      if (sensitive) privateViews.set(depth, state.view);
+      else privateViews.delete(depth);
+    } catch (error) { console.warn(error.message); }
     last = performance.now();
   }
 
@@ -32,7 +40,7 @@ export function createHistory({ onPop }) {
     timer = 0;
     depth = event.state?.depth || 0;
     chain = !!event.state?.chain;
-    onPop(event.state);
+    onPop(privateViews.has(depth) ? { ...event.state, view: privateViews.get(depth) } : event.state);
   });
 
   return {

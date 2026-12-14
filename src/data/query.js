@@ -109,12 +109,12 @@ export async function elsewhere(point, year, count = 6) {
 export const PLACE_RADII = [50, 100, 200, 500];
 
 /** Everything recorded around a point across all of history. Calls onProgress as buckets arrive. */
-export async function placeHistory(point, { minimum = 12, onProgress, cancelled } = {}) {
+export async function placeHistory(point, { minimum = 12, radius, onProgress, cancelled } = {}) {
   const d = await density();
   if (!d) return { list: [], km: PLACE_RADII.at(-1) };
   let list = [];
   let km = PLACE_RADII[0];
-  for (km of PLACE_RADII) {
+  for (km of PLACE_RADII.includes(radius) ? [radius] : PLACE_RADII) {
     const cells = cellsAround(point, km);
     const buckets = BUCKETS.filter((b) => cells.some((c) => d.cells?.[b.id]?.[c]));
     const all = [];

@@ -1,7 +1,7 @@
 // Clicking, hovering and keyboard use of the map.
 import { isOnGlobe } from './globe.js';
 import { h } from '../util/dom.js';
-import { shortYear } from '../text/dates.js';
+import { formatDate } from '../text/dates.js';
 import { polityName } from '../data/polity-names.js';
 
 const coarse = matchMedia('(pointer: coarse)');
@@ -56,7 +56,7 @@ export function bindInteractions(map, { stackOf, onRecord, onRecords, onPoint, o
       map.getCanvas().style.cursor = hit ? 'pointer' : 'crosshair';
       const title = hit ? hit.name : territory && polityName(territory.properties);
       if (!title) return hide();
-      tooltip.replaceChildren(title, ...(dots ? [h('small', null, dots.length > 1 ? `${shortYear(dots[0].y)} · +${dots.length - 1}` : shortYear(dots[0].y))] : []));
+      tooltip.replaceChildren(title, ...(dots ? [h('small', null, dots.length > 1 ? `${formatDate(dots[0])} · +${dots.length - 1}` : formatDate(dots[0]))] : []));
       tooltip.hidden = false;
       const rect = map.getCanvas().getBoundingClientRect();
       const x = Math.min(window.innerWidth - tooltip.offsetWidth - 8, rect.left + event.point.x + 14);

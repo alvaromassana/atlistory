@@ -1,4 +1,6 @@
 // Puts the pieces together: state from the address, interface, map, then the first picture.
+import { h } from './util/dom.js';
+import { clampYear } from './shared.js';
 import { state, on, setYear } from './core/store.js';
 import { loadLanguage, t } from './core/i18n.js';
 import { getPref, onSystemMotionChange } from './core/prefs.js';
@@ -29,9 +31,10 @@ const byId = (id) => document.getElementById(id);
 /** Reads the address (and, for a shared record without a year, the record) into the state. */
 async function readAddress() {
   const url = parseUrl();
-  state.lang = url.lang || getPref('lang') || 'en';
+  state.theme = url.theme;
+  state.lang = url.lang || getPref('lang') || (/^es\b/i.test(navigator.language) ? 'es' : 'en');
   if (url.year !== null) state.year = url.year;
-  state.view = history.state?.view || url.view;
+  state.view = history.state?.view?.geo ? { type: 'place' } : history.state?.view || url.view;
   applyDisplayPrefs();
   await loadLanguage(state.lang);
   if (url.year === null && state.view?.type === 'entry') {
@@ -43,6 +46,7 @@ async function readAddress() {
       } else if (record.start?.y) state.year = record.start.y;
     }
   }
+  state.year = clampYear(state.year);
   return url;
 }
 
@@ -68,6 +72,8 @@ const painted = (map) => new Promise((resolve) => {
 });
 
 export async function createApp() {
+  let failed = false;
+  window.addEventListener('atlas-data-error', () => { failed = true; });
   const url = await readAddress();
   const stateNames = loadPolityNames(state.lang);
   document.title = t('app.title');
@@ -84,17 +90,23 @@ export async function createApp() {
   const bar = timebar(byId('timebar'), { getYear: () => state.year, setYear: (y, options) => setYear(y, options) });
   bar.render();
   const search = searchBox({ onSelect: (result) => nav?.openSearchResult(result) });
-  const legend = createLegend(byId('legend'), { onSelect: (r) => nav?.openRelation(r), getYear: () => state.year });
+  const legend = createLegend(byId('legend'), { onFilter: () => { routes.replace(); layers.refresh(); }, onSelect: (r) => nav?.openRelation(r), getYear: () => state.year });
   const top = header(byId('topbar'), {
     search,
     onHome: () => { menu.close({ restoreFocus: false }); nav?.close(); },
     onMenu: () => (menu.isOpen() ? menu.close() : menu.open()),
   });
   menu = createMenu(byId('menu-layer'), { button: top.button, onPick: (id) => nav?.openPage(id), currentUrl: () => shareUrl(state) });
-  const notice = createNotice(byId('notice'));
+  const notice = createNotice(byId('notice'), id => {
+    if (id === 'year') { byId('year-input').focus(); byId('year-input').select(); }
+    else nav?.openPage(id);
+  });
 
   // ---- map ----
   const routes = createHistory({ onPop: (data) => restore(data) });
+  const pending = h('button', { class: 'btn data-warning', hidden: !failed, onclick: () => location.reload() }, t('data.retry'));
+  document.body.append(pending);
+  window.addEventListener('atlas-data-error', () => { pending.hidden = false; });
   const made = startMap(url, panel);
   const { map } = made;
   camera = made.camera;
@@ -103,7 +115,7 @@ export async function createApp() {
     state.camera = { lon: c.lng, lat: c.lat, zoom: map.getZoom() };
   };
   rememberCamera();
-  map.on('moveend', () => { rememberCamera(); routes.replace(); });
+  map.on('moveend', () => { rememberCamera(); panel.view()?.refreshLinks?.(); routes.replace(); });
   const zoom = zoomButtons(byId('zoom'), { map });
   await Promise.all([made.loaded, stateNames]);
   const layers = createLayers(map, { legend });
@@ -123,6 +135,14 @@ export async function createApp() {
   /** Back and forward buttons of the browser. */
   function restore(data) {
     const parsed = parseUrl();
+    if (parsed.theme !== state.theme) { state.theme = parsed.theme; legend.render(); layers.refresh(); }
+    bar.stop();
+    map.stop();
+    if (parsed.lon !== null && parsed.lat !== null) {
+      map.jumpTo({ center: [parsed.lon, parsed.lat], zoom: parsed.zoom ?? map.getZoom() });
+    } else if (data?.view?.geo) {
+      map.jumpTo({ center: [data.view.lon, data.view.lat], zoom: 4.2 });
+    }
     if (parsed.year !== null) setYear(parsed.year);
     state.view = data && 'view' in data ? data.view : parsed.view;
     if (parsed.lang && parsed.lang !== state.lang) settings.setLanguage(parsed.lang);
@@ -173,14 +193,16 @@ export async function createApp() {
   // ---- first picture: territories first, then everything else ----
   bar.update();
   layers.place();
+  notice.render();
   const first = layers.refresh();
   first.then(() => byId('loading').classList.add('is-done'));
   density().then((d) => bar.setDensity(d?.total || null));
   if (getPref('modern')) layers.setModern(true);
   await first;
   const shown = state.view ? nav.render({ move: url.lon === null }) : null;
-  notice.render();
-  layers.updateSky();
+  if (innerWidth >= 820 && !navigator.connection?.saveData) {
+    (window.requestIdleCallback || setTimeout)(() => layers.updateSky());
+  }
   await shown;
   await painted(map);
   routes.replace();

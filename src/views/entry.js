@@ -2,6 +2,7 @@
 import { h, extLink, wikidataUrl, isQ } from '../util/dom.js';
 import { icon } from '../util/icons.js';
 import { t, pick, has, getLang } from '../core/i18n.js';
+import { MIN_YEAR } from '../shared.js';
 import { formatDate, formatSpan, yearSpan, shortYear } from '../text/dates.js';
 import { entrySentence, kindLabel } from '../text/sentences.js';
 import { citation, CITE_FORMATS } from '../text/cite.js';
@@ -75,10 +76,10 @@ function sides(record, ctx) {
     record.sidesNote && h('p', { class: 'muted' }, pick(record.sidesNote)),
     bothSides && h('p', { class: 'muted', testid: 'sides-both' }, t('entry.sidesBoth')),
     h('div', { class: 'sides', testid: 'entry-sides' }, record.sides.map((side, i) => h('div', { class: 'side' }, h('h4', null, t('entry.side', { n: i + 1 })), person(side, ctx)))),
-    source && h('p', { class: 'quote-credit' }, t('entry.sidesSource', { title: source.title }), ' ', extLink(permalink(source), t('wiki.permalink'))));
+    source && h('p', { class: 'quote-credit' }, t('entry.sidesSource', { title: source.title }), ' ', extLink(permalink(source), t(source.revid || /[?&]oldid=/.test(source.url) ? 'wiki.permalink' : 'wiki.current'))));
 }
 
-function picture(record) {
+export function picture(record) {
   const image = record.image;
   // Images are self-hosted: anything that is not a file of ours is not loaded.
   if (!image?.file || !/^data\/img\/[\w.%-]+$/.test(image.file)) return null;
@@ -123,9 +124,11 @@ function citeBox(id, record, ctx) {
     area.value = citation(format, { title: pick(record.name), url: ctx.shareUrl({ view: { type: 'entry', id } }), id });
   }
   paint();
-  return h('div', { class: 'cite-box', hidden: true, testid: 'cite-box' },
+  const box = h('div', { class: 'cite-box', hidden: true, testid: 'cite-box' },
     h('div', { class: 'cite-tabs', role: 'group', 'aria-label': t('cite.format') }, tabs), area,
-    h('button', { type: 'button', class: 'btn is-small', onclick: () => copyText(area.value, t('cite.copied')) }, t('cite.copy')));
+    h('button', { type: 'button', class: 'btn is-small', onclick: () => { paint(); copyText(area.value, t('cite.copied')); } }, t('cite.copy')));
+  box.refresh = paint;
+  return box;
 }
 
 /**
@@ -171,7 +174,7 @@ function spoken(record, polity, curated, name, kind, { moment, history }) {
 // One main action with its name; the others are icons. The name shows on hover or focus,
 // and under the icon on touch screens, where there is no hover.
 function actions(id, record, polity, ctx, cite, listenTo) {
-  const url = ctx.shareUrl({ view: { type: 'entry', id } });
+  const url = () => ctx.shareUrl({ view: { type: 'entry', id } });
   const face = (name, short) => [icon(name), h('span', { class: 'short', 'aria-hidden': 'true' }, short)];
   const named = (label) => ({ class: 'btn is-icon', 'aria-label': label, 'data-tip': label });
   const button = (name, label, short, onclick, testid, extra = {}) => h('button', { type: 'button', ...named(label), onclick, testid, ...extra }, face(name, short));
@@ -189,15 +192,16 @@ function actions(id, record, polity, ctx, cite, listenTo) {
     listen.setAttribute('aria-pressed', String(speaking));
   }
   return h('div', { class: 'actions' },
-    (record.coords || polity?.lp) && h('button', { type: 'button', class: 'btn is-primary is-main', testid: 'action-map', onclick: () => ctx.showOnMap(id, record, polity) }, icon('map'), h('span', null, t('action.showOnMap'))),
+    !(record.start?.y < MIN_YEAR && (record.end?.y ?? record.start.y) < MIN_YEAR) && (record.coords || polity?.lp) && h('button', { type: 'button', class: 'btn is-primary is-main', testid: 'action-map', onclick: () => ctx.showOnMap(id, record, polity) }, icon('map'), h('span', null, t('action.showOnMap'))),
     canSpeak() && listen,
     button('cite', t('action.cite'), t('action.cite'), (e) => {
+      cite.refresh();
       cite.hidden = !cite.hidden;
       e.currentTarget.setAttribute('aria-expanded', String(!cite.hidden));
       if (!cite.hidden) cite.scrollIntoView({ block: 'nearest' });
     }, 'action-cite', { 'aria-expanded': 'false' }),
-    button('share', t('action.share'), t('action.share'), () => shareLink(url, pick(record.name)), 'action-share'),
-    h('a', { ...named(t('action.report')), href: reportHref(url, `${pick(record.name)} (${id})`), testid: 'action-report' }, face('flag', t('action.short.report'))));
+    button('share', t('action.share'), t('action.share'), () => shareLink(url(), pick(record.name)), 'action-share'),
+    h('a', { ...named(t('action.report')), href: reportHref(url(), `${pick(record.name)} (${id})`), testid: 'action-report' }, face('flag', t('action.short.report'))));
 }
 
 /** A state without a Spanish name of its own takes the one used on the map. */
@@ -231,7 +235,8 @@ function body(id, record, polity, ctx, curated, kind) {
   const title = (code) => t(code === 'simple' ? 'entry.simple' : 'entry.learnMore');
   const more = (item) => h('details', { class: 'more', testid: `summary-${item.code}` },
     h('summary', null, title(item.code)), quotation(item.data, item.code));
-  const moment = momentFor(id, record, kind, name, ctx);
+  const moment = record.start?.y < MIN_YEAR && (record.end?.y ?? record.start.y) < MIN_YEAR
+    ? null : momentFor(id, record, kind, name, ctx);
   const general = [
     picture(record),
     sides(record, ctx),
@@ -257,6 +262,7 @@ function body(id, record, polity, ctx, curated, kind) {
   const nodes = [
     h('span', { class: 'kind-chip' }, kindName(record, kind)),
     heading(name),
+    record.start?.y < MIN_YEAR && h('p', { class: 'muted', testid: 'before-map' }, t('entry.beforeMap')),
     inShort(curated),
     kind !== 'country' && h('p', { class: 'sentence', testid: 'entry-sentence' }, entrySentence(record, { polity })),
     record.open && h('p', { class: 'muted', testid: 'open-note' }, t('entry.open')),
@@ -269,7 +275,7 @@ function body(id, record, polity, ctx, curated, kind) {
     moment?.el,
     ...(history ? [history] : general),
   ];
-  return { nodes: nodes.filter(Boolean), moment };
+  return { nodes: nodes.filter(Boolean), moment, cite };
 }
 
 export function entryView(descriptor, ctx) {
@@ -281,7 +287,7 @@ export function entryView(descriptor, ctx) {
     el,
     point: descriptor.point || null,
     data: null,
-    onYear: (year) => moment?.onYear?.(year),
+    onYear(year) { view.refreshLinks?.(); moment?.onYear?.(year); },
     destroy() { gone = true; moment?.destroy?.(); stopSpeaking(); },
   };
   view.ready = (async () => {
@@ -300,7 +306,13 @@ export function entryView(descriptor, ctx) {
     if (gone) return null;
     const made = body(id, record, polity, ctx, curated, kind);
     moment = made.moment;
+    if (descriptor.from?.total) made.nodes.unshift(h('button', { type: 'button', class: 'link-btn', testid: 'back-story', onclick: ctx.back },
+      t('story.back', { n: descriptor.from.step + 1, total: descriptor.from.total })));
     el.replaceChildren(...made.nodes);
+    view.refreshLinks = () => {
+      made.cite.refresh();
+      el.querySelector('[data-testid="action-report"]').href = reportHref(ctx.shareUrl(), pick(record.name) + ' (' + id + ')');
+    };
     await moment?.ready;
     // With nothing to say about this year, the history is what there is to read.
     if (el.querySelector('[data-testid="moment-absent"]')) el.querySelector('details.history').open = true;

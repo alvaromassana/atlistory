@@ -3,7 +3,8 @@ import { h } from '../util/dom.js';
 import { icon } from '../util/icons.js';
 import { t, formatNumber, getLang, recordName } from '../core/i18n.js';
 import { centuryText, yearText } from '../text/dates.js';
-import { placeHistory } from '../data/query.js';
+import { shareLink } from '../ui/share.js';
+import { placeHistory, PLACE_RADII, byRank } from '../data/query.js';
 import { formatCoords } from '../util/geometry.js';
 import { placePicker } from '../ui/place-picker.js';
 import { heading, noRecords, recordRow, sourceFooter } from './common.js';
@@ -69,7 +70,14 @@ export function placeView(descriptor, ctx) {
   // Once a place is chosen its records come first and the form folds away.
   const el = h('div', { class: 'view', testid: 'place-panel' },
     heading(t('menu.place')),
-    here && h('div', { class: 'actions' }, here),
+    here && h('div', { class: 'actions' }, here,
+      !ctx.privatePoint(descriptor) && h('button', { class: 'btn', onclick: () => shareLink(ctx.shareUrl(), descriptor.name || 'Atlistory') }, t('action.share')),
+      !ctx.privatePoint(descriptor) && h('button', { class: 'btn', testid: 'compare-place', onclick: () =>
+        location.assign('/compare/?' + new URLSearchParams({ lang: getLang(), a: [descriptor.lon,descriptor.lat].join(','),
+          name: descriptor.name || '', y: ctx.year(), mode: 'places' })) }, t('place.compare'))),
+    here && h('label', { class: 'field' }, t('place.radius'),
+      h('select', { class: 'text-input', testid: 'radius', onchange: e => ctx.openPlace({ ...descriptor, radius: Number(e.target.value) || undefined }) },
+        h('option', { value: '' }, t('place.auto')), PLACE_RADII.map(km => h('option', { value: km, selected: km === descriptor.radius }, km + ' km')))),
     hasPoint ? [results, h('details', { class: 'more', testid: 'place-another' }, h('summary', null, t('place.another')), form)] : [form, results]);
 
   async function render() {
@@ -79,12 +87,15 @@ export function placeView(descriptor, ctx) {
     results.replaceChildren(h('section', { class: 'section' }, h('h3', null, name),
       !descriptor.geo && descriptor.name && h('p', { class: 'muted' }, formatCoords(point, getLang()))), progress);
     const { list, km } = await placeHistory(point, {
+      radius: descriptor.radius,
       cancelled: () => cancelled,
       onProgress: (fraction, radius) => { progress.textContent = t('place.progress', { percent: Math.round(fraction * 100), km: radius }); },
     });
     if (cancelled) return;
     progress.className = 'muted';
     progress.textContent = t('place.found', { n: formatNumber(list.length), km: formatNumber(km) });
+    if (list.length > 5) results.append(h('details', { class: 'more' }, h('summary', null, t('place.highlights')),
+      h('ul', { class: 'records' }, [...list].sort(byRank).slice(0, 5).map(item => recordRow(item, ctx)))));
     results.append(list.length ? timeline(list, ctx) : noRecords(), sourceFooter(ctx));
     results.dataset.loaded = 'true';
   }
